@@ -1,0 +1,3 @@
+[submodule "task-tracker-fastapi-k8s"]
+	path = task-tracker-fastapi-k8s
+	url = https://github.com/vinaykumar1ath/task-tracker-fastapi-k8s.git

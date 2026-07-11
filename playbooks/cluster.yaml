@@ -1,0 +1,38 @@
+---
+- name: Install containerd
+  hosts: kubernetes
+  become: true
+  become_method: sudo
+  vars:
+    containerd_config_default_write: true
+    containerd_config_cgroup_driver_systemd: true
+    containerd_package: containerd
+  roles:
+    - geerlingguy.containerd
+
+- name: enable ipv4 forwanrding on kubernetes nodes
+  hosts: kubernetes
+  become: true
+  become_method: sudo
+  tasks:
+    - ansible.posix.sysctl:
+        name: net.ipv4.ip_forward
+        value: "1"
+        state: present
+        reload: true
+
+- name: Initialize control-plane
+  hosts: kubernetes
+  become: true
+  become_method: sudo
+  vars_files:
+    - "{{ inventory_dir }}/vars.yaml"
+  vars:
+    kubernetes_version: "{{ kubernetes_version }}"
+    kubernetes_version_rhel_package: "{{ kubernetes_version }}"
+    kubernetes_pod_network:
+      cni: 'flannel'
+      cidr: '10.244.0.0/16'
+  roles:
+    - geerlingguy.kubernetes
+

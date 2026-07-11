@@ -1,0 +1,45 @@
+---
+- name: Save kubeconfig in non-root owned file
+  hosts: kubernetes_masters
+  become: true
+  become_method: sudo
+  vars_files:
+    - "{{ inventory_dir }}/vars.yaml"
+  tasks:
+    - ansible.builtin.shell:
+        cmd: "sudo cat /etc/kubernetes/admin.conf > /home/{{ user }}/kubeconfig"
+        creates: "/home/{{ user }}/kubeconfig"
+
+- name: Get kubeconfig from master node
+  hosts: kubernetes_masters
+  remote_user: "{{ user }}"
+  vars_files:
+    - "{{ inventory_dir }}/vars.yaml"
+  tasks:
+    - ansible.builtin.fetch:
+        src: "/home/{{ user }}/kubeconfig"
+        dest: "/home/{{ user }}/.kube/config"
+        flat: true
+
+- name: Install helm
+  hosts: bastion
+  become: true
+  become_method: sudo
+  vars_files:
+    - "{{ inventory_dir }}/vars.yaml"
+  vars:
+    helm_version: "{{ helm_version }}"
+  roles:
+    - geerlingguy.helm
+
+- name: Install kubectl
+  hosts: bastion
+  become: true
+  become_method: sudo
+  vars_files:
+    - "{{ inventory_dir }}/vars.yaml"
+  tasks:
+    - ansible.builtin.get_url:
+        url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl"
+        dest: "/usr/local/bin/kubectl"
+        mode: '0755'

@@ -1,0 +1,25 @@
+kubernetes_masters:
+  vars:
+    ansible_user:
+    kubernetes_role:
+  hosts:
+
+kubernetes_workers:
+  vars:
+    ansible_user:
+    kubernetes_role:
+  hosts:
+
+kubernetes:
+  vars:
+    ansible_user:
+  children:
+    kubernetes_masters:
+    kubernetes_workers:
+
+bastion:
+  vars:
+    ansible_user:
+    ansible_connection: local
+  hosts:
+    bastion_node:

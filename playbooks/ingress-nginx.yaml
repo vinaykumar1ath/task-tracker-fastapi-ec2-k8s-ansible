@@ -1,0 +1,28 @@
+---
+- name: Add helm repository ingress-nginx
+  hosts: bastion
+  tasks:
+    - kubernetes.core.helm_repository:
+        name: ingress-nginx
+        repo_url: https://kubernetes.github.io/ingress-nginx
+
+- name: Install helm package ingress-nginx
+  hosts: bastion
+  vars_files:
+    - "{{ inventory_dir }}/vars.yaml"
+  tasks:
+    - kubernetes.core.helm:
+        chart_ref: ingress-nginx/ingress-nginx
+        name: ingress-nginx
+        release_namespace: ingress-nginx
+        create_namespace: true
+        values:
+          controller:
+            replicaCount: 1
+            service:
+              type: NodePort
+              nodePorts:
+                http: "{{ nodeport_ingress_http }}"
+                https: "{{ nodeport_ingress_https }}"
+        wait: true
+        timeout: "10m0s"

@@ -1,0 +1,89 @@
+---
+- name: Install python kubernetes package
+  hosts: all
+  tasks:
+    - ansible.builtin.shell:
+        cmd: "python3 -m ensurepip --upgrade; python3 -m pip install kubernetes"
+
+- name: Render mysql-pv template file
+  hosts: bastion
+  vars_files:
+    - "{{ inventory_dir }}/vars.yaml"
+  tasks:
+    - ansible.builtin.template:
+        src: "{{ playbook_dir }}/../task-tracker-fastapi-k8s/mysql-pv.template.yaml"
+        dest: "{{ playbook_dir }}/../task-tracker-fastapi-k8s/mysql-pv.yaml"
+        mode: '0755'
+
+- name: task-tracker-fastapi aka ttf namespace
+  hosts: bastion
+  gather_facts: false
+  tasks:
+    - kubernetes.core.k8s:
+        src: "{{ playbook_dir }}/../task-tracker-fastapi-k8s/namespace-ttf.yaml"
+        state: present
+
+- name: Deploy task-tracker-fastapi-k8s on kubernetes mysql-pv
+  hosts: bastion
+  gather_facts: false
+  tasks:
+    - kubernetes.core.k8s:
+        src: "{{ playbook_dir }}/../task-tracker-fastapi-k8s/mysql-pv.yaml"
+        state: present
+
+- name: Deploy task-tracker-fastapi-k8s on kubernetes mysql-pvc
+  hosts: bastion
+  gather_facts: false
+  tasks:
+    - kubernetes.core.k8s:
+        src: "{{ playbook_dir }}/../task-tracker-fastapi-k8s/mysql-pvc.yaml"
+        state: present
+
+- name: Deploy task-tracker-fastapi-k8s on kubernetes mysql-config
+  hosts: bastion
+  gather_facts: false
+  tasks:
+    - kubernetes.core.k8s:
+        src: "{{ playbook_dir }}/../task-tracker-fastapi-k8s/mysql-config.yaml"
+        state: present
+
+- name: Deploy task-tracker-fastapi-k8s on kubernetes mysql-db
+  hosts: bastion
+  gather_facts: false
+  tasks:
+    - kubernetes.core.k8s:
+        src: "{{ playbook_dir }}/../task-tracker-fastapi-k8s/mysql-db.yaml"
+        state: present
+
+- name: Deploy task-tracker-fastapi-k8s on kubernetes backend-config
+  hosts: bastion
+  gather_facts: false
+  tasks:
+    - kubernetes.core.k8s:
+        src: "{{ playbook_dir }}/../task-tracker-fastapi-k8s/backend-config.yaml"
+        state: present
+
+- name: Deploy task-tracker-fastapi-k8s on kubernetes ttf-backend
+  hosts: bastion
+  gather_facts: false
+  tasks:
+    - kubernetes.core.k8s:
+        src: "{{ playbook_dir }}/../task-tracker-fastapi-k8s/ttf-backend.yaml"
+        state: present
+
+- name: Deploy task-tracker-fastapi-k8s on kubernetes ttf-frontend
+  hosts: bastion
+  gather_facts: false
+  tasks:
+    - kubernetes.core.k8s:
+        src: "{{ playbook_dir }}/../task-tracker-fastapi-k8s/ttf-frontend.yaml"
+        state: present
+
+- name: Deploy task-tracker-fastapi-k8s on kubernetes ttf-ingress
+  hosts: bastion
+  gather_facts: false
+  tasks:
+    - kubernetes.core.k8s:
+        src: "{{ playbook_dir }}/../task-tracker-fastapi-k8s/ttf-ingress.yaml"
+        state: present
+

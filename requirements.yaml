@@ -1,0 +1,7 @@
+roles:
+  - name: geerlingguy.containerd
+  - name: geerlingguy.kubernetes
+  - name: geerlingguy.helm
+
+collections:
+  - name: kubernetes.core

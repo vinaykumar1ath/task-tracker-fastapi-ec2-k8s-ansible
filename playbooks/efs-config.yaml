@@ -1,0 +1,36 @@
+---
+- name: Install nfs-common package
+  hosts: all
+  become: true
+  become_method: sudo
+  tasks:
+    - ansible.builtin.dnf:
+        name: nfs-utils
+        state: present
+
+- name: Make sure efs path exists
+  hosts: bastion
+  become: true
+  become_method: sudo
+  vars_files:
+    - "{{ inventory_dir }}/vars.yaml"
+  tasks:
+    - ansible.builtin.file:
+        path: /mnt/efs
+        state: directory
+    - ansible.posix.mount:
+        src: "{{ efs_dns }}:/"
+        path: /mnt/efs
+        fstype: nfs
+        state: mounted
+    - ansible.builtin.file:
+        path: "/mnt/efs/{{ efs_path }}"
+        state: directory
+# nobody:nogroup uid and gid is 65534
+    - ansible.builtin.file:
+        path: /mnt/efs
+        state: directory
+        mode: '0777'
+        owner: "65534"
+        group: "65534"
+        recurse: true
