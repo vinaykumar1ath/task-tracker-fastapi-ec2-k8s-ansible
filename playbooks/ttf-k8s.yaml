@@ -2,8 +2,9 @@
 - name: Install python kubernetes package
   hosts: all
   tasks:
-    - ansible.builtin.shell:
-        cmd: "python3 -m ensurepip --upgrade; python3 -m pip install kubernetes"
+    - ansible.builtin.pip:
+        name: kubernetes
+        state: present
 
 - name: Render mysql-pv template file
   hosts: bastion

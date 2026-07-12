@@ -43,3 +43,21 @@
         url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl"
         dest: "/usr/local/bin/kubectl"
         mode: '0755'
+
+- name: Install pip
+  hosts: all
+  become: true
+  become_method: sudo
+  tasks:
+    - ansible.builtin.dnf:
+        name: python3-pip
+        state: present
+
+- name: Install git
+  hosts: all
+  become: true
+  become_method: true
+  tasks:
+    - ansible.builtin.dnf
+        name: git
+        state: present
