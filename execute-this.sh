@@ -1,5 +1,6 @@
 # Execute this from ansible root directory
 
+git submodule update --init --remote --recursive
 chmod -R 0755 .
 bash get-tofu-output-from-s3.sh
 cd ./inventory && python3 generate_inventory.py && cd ..
